@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-R">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="icone.png" type="image/png">
+    <title>Relatório</title>
+    <style>
+        /* Estilos gerais com boas práticas */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 8px;
+            overflow: hidden; /* Importante para o border-radius do rodapé */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        h2, h3, p {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        
+        h2 {
+            margin-top: 20px;
+        }
+        
+        p {
+            line-height: 1.6;
+        }
+
+        /* --- MENU RESPONSIVO (Mobile-First) --- */
+        .tab-menu {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #ccc;
+            background-color: #f1f1f1;
+            width: 100%;
+
+            /* --- MELHORIA 1: MENU FIXO --- */
+            position: sticky; /* Faz o menu "grudar" */
+            top: 0;          /* Gruda no topo da tela */
+            z-index: 100;    /* Garante que ele fique acima do conteúdo da página */
+        }
+
+        /* Estilo dos botões */
+        .tab-menu button {
+            background-color: inherit;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 14px 16px;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            width: 100%;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab-menu button:last-child {
+            border-bottom: none;
+        }
+
+        .tab-menu button:hover {
+            background-color: #ddd;
+        }
+
+        .tab-menu button.active {
+            background-color: #ccc;
+            font-weight: bold;
+        }
+
+        /* O contêiner do conteúdo */
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-top: none;
+        }
+        
+        .tab-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* --- MELHORIA 3: ESTILOS DO ACCORDION --- */
+        .accordion-item {
+            margin: 15px 0;
+            border-radius: 4px;
+            overflow: hidden; /* Garante que os cantos arredondados funcionem */
+        }
+
+        .accordion-header {
+            display: block; /* Para o <summary> se comportar como um bloco */
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #f1f1f1; /* Cor consistente com o menu */
+            border: 1px solid #ccc;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            list-style: none; /* Remove o marcador padrão (triângulo) */
+            position: relative;
+        }
+        
+        /* Esconde o marcador padrão em todos navegadores */
+        .accordion-header::-webkit-details-marker,
+        .accordion-header::marker {
+            display: none;
+        }
+
+        /* Adiciona um indicador de +/- */
+        .accordion-header::after {
+            content: '+';
+            font-size: 20px;
+            font-weight: bold;
+            color: #555;
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.2s;
+        }
+
+        .accordion-item[open] > .accordion-header::after {
+            content: '−'; /* caractere de subtração */
+        }
+
+        .accordion-header:hover {
+            background-color: #e6e6e6;
+        }
+
+        /* Quando o accordion está aberto */
+        .accordion-item[open] > .accordion-header {
+            border-bottom: 1px dashed #ccc; /* Linha sutil para separar do conteúdo */
+        }
+
+        .accordion-content {
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-top: none; /* O header já tem a borda */
+            background-color: #fff;
+        }
+        
+        /* Ajusta o espaçamento interno do conteúdo para p e h3/h4 */
+        .accordion-content p,
+        .accordion-content h3,
+        .accordion-content h4 {
+            padding-left: 0;
+            padding-right: 0;
+        }
+        
+        .accordion-content h4 {
+            font-size: 1.1em;
+            color: #333;
+            margin-top: 20px;
+        }
+        
+        /* Fim dos estilos do Accordion */
+
+        
+        
+        /* Estilo para o <summary> (cabeçalho) da plataforma (Nível 1) */
+        .accordion-plataforma > .accordion-header {
+            background-color: #f1f1f1; /* Um tom de azul/cinza bem claro */
+            font-size: 18px; /* Fonte ligeiramente maior */
+        }
+        
+        .accordion-plataforma > .accordion-header:hover {
+            background-color: #ccc;
+        }
+
+        /* Estiliza o <div class="accordion-content"> da plataforma (Nível 1)
+           para dar um leve recuo aos itens internos (Nível 2)
+        */
+        .accordion-plataforma > .accordion-content {
+            /* Adiciona um padding à esquerda/direita para 
+               conter visualmente os accordions internos */
+            padding-left: 15px;
+            padding-right: 15px;
+            background-color: #fdfdfd; /* Fundo levemente diferente */
+        }
+        
+        /* Garante que os accordions internos (Nível 2) 
+           não tenham margem lateral, pois o padding do pai já cuida disso.
+        */
+        .accordion-plataforma > .accordion-content > .accordion-item {
+            margin-left: 0;
+            margin-right: 0;
+        }
+        
+        /* Em telas maiores, aumenta o recuo */
+        @media (min-width: 768px) {
+            .accordion-plataforma > .accordion-content {
+                padding-left: 25px;
+                padding-right: 25px;
+            }
+        }
+        
+        /* --- Fim da Melhoria 5 --- */
+
+
+
+        
+        /* --- ESTILOS DO RODAPÉ (NOVO) --- */
+        footer {
+            background-color: #f1f1f1; /* Cor do menu para consistência */
+            padding: 25px 20px;
+            border-top: 1px solid #ccc; /* Linha sutil de separação */
+            text-align: center; /* Padrão mobile: tudo centralizado */
+            font-size: 14px;
+            color: #555;
+        }
+
+        .footer-info p {
+            margin: 4px 0; /* Espaçamento menor */
+            padding: 0; /* Sobrescreve o padding geral de 'p' */
+        }
+        
+        .footer-info .cargo {
+            font-style: italic;
+            font-size: 13px;
+        }
+
+        .footer-links {
+            margin-top: 15px;
+        }
+
+        .footer-links a {
+            color: #333;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0 10px; /* Espaçamento entre os links */
+            transition: text-decoration 0.3s;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* --- MEDIA QUERY (Desktop) --- */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+
+            .tab-menu {
+                flex-direction: row;
+            }
+
+            .tab-menu button {
+                width: auto;
+                border-bottom: none;
+            }
+
+            /* Estilos do Rodapé para Desktop */
+            footer {
+                display: flex;
+                justify-content: space-between; /* Alinha info na esquerda e links na direita */
+                align-items: center;
+                text-align: left; /* Alinha o texto da info à esquerda */
+            }
+
+            .footer-links {
+                margin-top: 0; /* Remove a margem superior no desktop */
+            }
+            
+            .footer-links a {
+                padding: 0 0 0 15px; /* Adiciona espaço apenas à esquerda de cada link */
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Relatório Fulano - Janeiro 2025</h2>
+        <p>Aqui você encontra informações sobre o desempenho...</p>
+
+        <div class="tab-menu">
+            <button class="tab-link active" onclick="openCategory(event, 'Categoria0')">Início</button>
+            <button class="tab-link" onclick="openCategory(event, 'Categoria1')">Análise de Conteúdo</button>
+            <button class="tab-link" onclick="openCategory(event, 'Categoria2')">Análise de Sentimentos</button>
+            <button class="tab-link" onclick="openCategory(event, 'Categoria3')">Radar da Marca Humana na Política</button>
+            <button class="tab-link" onclick="openCategory(event, 'Categoria4')">IDPMS</button>
+        </div>
+
+        <div id="Categoria0" class="tab-content" style="display:block;">
+            <h3>As Marcas Humanas na Política</h3>
+            <p>As marcas humanas na política são (...)</p>
+            <p>Os 03 conceitos fundamentais para o sucesso do líder político são (...)</p>
+            <img src="pic.jpg" alt="Imagem da Categoria 0" loading="lazy">
+            <h3>Nome do Candidato</h3>
+            <p>Introdução sobre o candidato (...)</p>
+            <p>Quantidade de postagens analisadas, plataformas (Instagram, Facebook, Twitter, TikTok e Youtube) e período alisado (...)</p>                                  
+        </div>
+
+        
+        <div id="Categoria1" class="tab-content">
+            <h3>Análise de Conteúdo</h3>
+            <p>A Análise de conteúdo é (...)</p>
+
+            <details class="accordion-item accordion-plataforma">
+                <summary class="accordion-header">Instagram</summary>
+                <div class="accordion-content"> <p>Gráfico: Distribuição de postagens por categoria</p>
+                    <img src="pic.jpg" alt="Imagem da Categoria 1 - Instagram" loading="lazy">
+
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Análise de Comentários</summary>
+                        <div class="accordion-content">
+                            <p>Gráfico: Número de comentários por categoria (Dispersão)</p>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <h4>1ª mais comentada - Autenticidade</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais comentada - Autenticidade</p>
+                            <h4>2ª mais comentada - Autenticidade</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais comentada - Autenticidade</p>
+                            <h4>3ª mais comentada - Autenticidade</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais comentada - Autenticidade</p>
+                            <h4>1ª mais comentada - Competência</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais comentada - Competência</p>
+                            <h4>2ª mais comentada - Competência</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais comentada - Competência</p>
+                            <h4>3ª mais comentada - Competência</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais comentada - Competência</p>
+                            <h4>1ª mais comentada - Humanização</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais comentada - Humanização</p>
+                            <h4>2ª mais comentada - Humanização</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais comentada - Humanização</p>
+                            <h4>3ª mais comentada - Humanização</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais comentada - Humanização</p>
+                        </div>
+                    </details>
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Análise de Curtidas</summary>
+                        <div class="accordion-content">
+                            <p>Gráfico: Número de curtidas por categoria (Dispersão)</p>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <h4>1ª mais curtida - Autenticidade</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais curtida - Autenticidade</p>
+                            <h4>2ª mais curtida - Autenticidade</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais curtida - Autenticidade</p>
+                            <h4>3ª mais curtida - Autenticidade</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais curtida - Autenticidade</p>
+                            <h4>1ª mais curtida - Competência</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais curtida - Competência</p>
+                            <h4>2ª mais curtida - Competência</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais curtida - Competência</p>
+                            <h4>3ª mais curtida - Competência</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais curtida - Competência</p>
+                            <h4>1ª mais curtida - Humanização</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais curtida - Humanização</p>
+                            <h4>2ª mais curtida - Humanização</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais curtida - Humanização</p>
+                            <h4>3ª mais curtida - Humanização</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Por que foi mais curtida - Humanização</p>
+                        </div>
+                    </details>
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Análise de Discurso</summary>
+                        <div class="accordion-content">
+                            <h3>Discurso</h3>
+                            <p>Explicar (...)</p>
+                            <p>Gráfico: Nuvem de palavras 1</p>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Comentário sobre a nuvem de palavras 1</p>
+                        </div>
+                    </details>
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Comportamento da Audiência</summary>
+                        <div class="accordion-content">
+                            <h3>Comportamento da audiência</h3>
+                            <p>Explicar (...)</p>
+                            <p>Gráfico: Nuvem de palavras 2</p>
+                            <img src="pic.jpg" alt="Imagem da Categoria 1" loading="lazy">
+                            <p>Comentário sobre a nuvem de palavras 2</p>
+                        </div>
+                    </details>
+                </div> 
+            </details>
+            
+        </div> 
+            
+        <div id="Categoria2" class="tab-content">
+            <h3>Análise de Sentimentos</h3>
+            <p>A Análise de sentimentos é (...)</p>
+            
+                      
+            <details class="accordion-item accordion-plataforma">
+                <summary class="accordion-header">Instagram</summary>
+                <div class="accordion-content"> 
+                <p>Gráfico: Série histórica do comportamento da audiência no período</p>
+            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+            <p>Explicação breve(...)</p>
+
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Confiança</summary>
+                        <div class="accordion-content">
+                            <h4>Maior confiança</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            <h4>Menor confiança</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            
+                        </div>
+                    </details>
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Felicidade</summary>
+                        <div class="accordion-content">
+                            <h4>Maior felicidade</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            <h4>Menor felicidade</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            
+                        </div>
+                    </details>
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Expectativa</summary>
+                        <div class="accordion-content">
+                            <h4>Maior expectativa</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            <h4>Menor expectativa</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            
+                        </div>
+                    </details>
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Surpresa</summary>
+                        <div class="accordion-content">
+                            <h4>Maior surpresa</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            <h4>Menor surpresa</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            
+                        </div>
+                    </details>
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Medo</summary>
+                        <div class="accordion-content">
+                            <h4>Maior Medo</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            <h4>Menor Medo</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            
+                        </div>
+                    </details>
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Tristeza</summary>
+                        <div class="accordion-content">
+                            <h4>Maior tristeza</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            <h4>Menor tristeza</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            
+                        </div>
+                    </details>
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Raiva</summary>
+                        <div class="accordion-content">
+                            <h4>Maior raiva</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            <h4>Menor raiva</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            
+                        </div>
+                    </details>
+                    <details class="accordion-item">
+                        <summary class="accordion-header">Repulsa</summary>
+                        <div class="accordion-content">
+                            <h4>Maior repulsa</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            <h4>Menor repulsa</h4>
+                            <img src="pic.jpg" alt="Imagem da Categoria 2" loading="lazy">
+                            <p>Explicação</p>
+                            
+                        </div>
+                    </details>
+                    </div> 
+            </details>
+            
+        </div>
+        
+
+        <div id="Categoria3" class="tab-content">
+            <h3>O Radar da Marca Humana na Política</h3>
+            <p>O que é o radar (...)</p>
+            
+            <details class="accordion-item accordion-plataforma">
+                <summary class="accordion-header">Instagram</summary>
+                <div class="accordion-content"> 
+                    <p>Desenvolvimento no período monitorado (lembrar de retirar o loop quando criar o gif)</p>
+                    <img src="pic2.gif" alt="Imagem da Categoria 3" loading="lazy">
+                    <p>comentário sobre o radar (...)</p>
+                </div> 
+            </details>
+        </div>
+
+        <div id="Categoria4" class="tab-content">
+            <h3>Indicador de Desempenho Político em Mídias Sociais (IDPMS)</h3>
+            <p>O que é Indicador de Desempenho Político em Mídias Sociais (...)</p>
+
+            <details class="accordion-item accordion-plataforma">
+                <summary class="accordion-header">Instagram</summary>
+                <div class="accordion-content"> 
+                    <p>Desenvolvimento no período monitorado (lembrar de retirar o loop quando criar o gif)</p>
+                    <img src="pic2.gif" alt="Imagem da Categoria 4" loading="lazy">
+                    <p>comentário sobre o indicador (...)</p>
+                </div> 
+            </details>
+        </div>
+        
+        <footer>
+            <div class="footer-info">
+                <p>Desenvolvido por:</p>
+                <p><strong>Vitor Reis Soares</strong></p>
+                <p class="cargo">Especialista em Marketing Político</p>
+            </div>
+            <div class="footer-links">
+                <a href="[#]" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://scholar.google.com/citations?user=0BSfm-wAAAAJ&hl=pt-BR&oi=ao" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+                <a href="[#]" target="_blank" rel="noopener noreferrer">Github</a>
+            </div>
+        </footer>
+        </div> 
+        
+        <script>
+        // --- MELHORIA 2: SCRIPT ATUALIZADO ---
+        function openCategory(evt, categoryName) {
+            var i, tabcontent, tablinks;
+            
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            
+            tablinks = document.getElementsByClassName("tab-link");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            
+            // Pega o elemento da aba que será aberta
+            var activeTabContent = document.getElementById(categoryName); 
+            
+            activeTabContent.style.display = "block";
+            evt.currentTarget.className += " active";
+
+            // --- INÍCIO DA MELHORIA ---
+            // Encontra o contêiner principal do relatório
+            // Usamos querySelector para mais especificidade, caso precise
+            var container = evt.currentTarget.closest('.container');
+            
+            // Pede ao navegador para rolar a tela até o topo do contêiner
+            // O 'behavior: smooth' cria uma animação suave de rolagem
+            // 'block: start' garante que ele alinhe ao topo do contêiner
+            if (container) {
+                // Rola para o topo do contêiner principal
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                // Fallback caso não encontre o .container (improvável)
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            // --- FIM DA MELHORIA ---
+        }
+    </script>
+
+</body>
+</html>
